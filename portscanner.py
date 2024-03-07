@@ -7,8 +7,6 @@ import logging
 import os
 from dotenv import load_dotenv
 
-import logging
-
 load_dotenv()
 SCREENSHOT_SAVE_PATH = os.environ.get("SCREENSHOT_SAVE_PATH")
 LOG_PATH = os.environ.get("LOG_PATH")
@@ -96,13 +94,13 @@ def scan_ports(
         
         
         sr_ports = []
-        if type(sr["nmaprun"]["host"]["ports"]["port"]) == list:
+        if isinstance(sr["nmaprun"]["host"]["ports"]["port"], list):
             sr_ports = [
                 p
                 for p in sr["nmaprun"]["host"]["ports"]["port"]
                 if p["state"]["@state"] == "open"
             ]
-        elif type(sr["nmaprun"]["host"]["ports"]["port"]) == dict and sr["nmaprun"]["host"]["ports"]["port"]["state"]["@state"] == "open":
+        elif isinstance(sr["nmaprun"]["host"]["ports"]["port"], dict) and sr["nmaprun"]["host"]["ports"]["port"]["state"]["@state"] == "open":
             sr_ports = [sr["nmaprun"]["host"]["ports"]["port"]]
 
         if len(sr_ports):
@@ -117,7 +115,7 @@ def scan_ports(
             )
             return []
 
-    except KeyError as ke:
+    except KeyError as _:
         logger.info(
             f"[portscanner] {ip} has no open ports available"
         )
@@ -146,7 +144,7 @@ def _nmap(iplist, portdict) -> dict:
         ipf.flush()
 
         subprocess.run(
-            ["nmap","-sV","-p", _portargs(portdict), "-i", ipf.name, "-oX", xmlf.name],
+            ["nmap", "-sV" ,"-p", _portargs(portdict), "-i", ipf.name, "-oX", xmlf.name],
             capture_output=True,
             text=True,
         )
