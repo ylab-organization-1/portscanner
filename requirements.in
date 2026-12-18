@@ -1,0 +1,10 @@
+# 直接使っている依存。バージョンは requirements.txt で固定する。
+# 更新するとき: uv pip compile --python-version 3.10 --upgrade requirements.in -o requirements.txt
+fastapi
+uvicorn
+uvicorn-worker
+gunicorn
+selenium
+requests
+xmltodict
+python-dotenv

@@ -8,7 +8,7 @@ Selenium(Chromedriver)のスクリーンショット撮影機能付き
 - サーバーの起動
 ワーカー数は増やさないこと！  
 ```bash
-gunicorn main:app -k uvicorn.workers.UvicornWorker
+.venv/bin/gunicorn main:app -k uvicorn_worker.UvicornWorker
 ```
 
 - `/register`
@@ -75,9 +75,14 @@ GET http://(ip):(port)/getimg?img_uuid=(screenshot_uuid)
 
 ## インストール
 
+Google Chrome と nmap を入れておく。chromedriver は Selenium が Chrome の版に合わせて用意する。
+
 ```bash
-pip3 install -r requirements.txt
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
 ```
+
+依存を足す・更新するときは `requirements.in` を直して、`uv pip compile --python-version 3.10 --upgrade requirements.in -o requirements.txt` で `requirements.txt` を作り直す。
 
 環境変数に以下を登録(.env ファイルでも可。どちらかが登録されていない場合は.env ファイルを読み込む)
 
@@ -97,7 +102,7 @@ ulimit -n 4096
 - gunicorn の thread を増やす
 
 ```bash
-gunicorn main:app --threads 4 -k uvicorn.workers.UvicornWorker
+.venv/bin/gunicorn main:app --threads 4 -k uvicorn_worker.UvicornWorker
 ```
 
 - スクリーンショット撮影に使う、Chrome の同時起動数を増やす

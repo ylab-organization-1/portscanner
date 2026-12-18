@@ -1,6 +1,5 @@
 from fastapi import FastAPI, Request, BackgroundTasks
 from fastapi.responses import FileResponse, Response
-from pydantic import BaseModel
 
 import uuid
 import logging
@@ -75,10 +74,6 @@ class ScanJob():
         return self.result
 jobs = {}
 
-class PortDict(BaseModel):
-    tcp: list
-    udp: list
-
 @app.get("/register")
 def register(request: Request, ip: str, background_tasks: BackgroundTasks):
     logger.info(
@@ -104,59 +99,6 @@ def get_result(request: Request, job_uuid: str):
     else:
         return Response(f'{job_uuid} was not found', status_code=404)
 
-
-
-@app.get("/scan")
-def scan_ports(request: Request, ip: str, ports: PortDict = None):
-    """
-    ports:
-
-    {
-        "tcp":
-            ["22", "23", "80", ...],
-        ,
-        "udp":
-            ["22", "24", "26", ...]
-    }
-    """
-    try:
-        logger.info(
-            f"[main:scan_ports] Received a scan request from {request.client.host} to {ip}:{(str(dict(ports))) if ports else ''}"
-        )
-        if ports:
-            open_ports = portscanner.scan_ports(ip, dict(ports))
-        else:
-            open_ports = portscanner.scan_ports(ip)
-
-        """
-        for idx, port in enumerate(open_ports):
-            img_uuid = uuid.uuid4()
-            if url2img.url2img(
-                f"{ip}:{port['@portid']}", f"{SCREENSHOT_SAVE_PATH}/{img_uuid}.png"
-            ):
-                open_ports[idx]["screenshot_path"] = img_uuid
-        """
-        img_uuids = [uuid.uuid4() for _ in range(len(open_ports))]
-        has_capture = {
-            k: v.result()
-            for k, v in url2img.url2img(
-                [f"{'https' if 'service' in p and '@tunnel' in p['service'] and p['service']['@tunnel'] == 'ssl' else 'http'}://{ip}:{p['@portid']}" for p in open_ports], img_uuids
-            ).items()
-        }
-
-        for i, img_uuid in enumerate(img_uuids):
-            if has_capture[img_uuid]:
-                open_ports[i][
-                    "screenshot_uuid"
-                ] = img_uuid
-
-        logger.info(
-            f"[main:scan_ports] completed a scan request from {request.client.host} to {ip}:{':' + str(ports) if ports else ''}"
-        )
-        return open_ports
-    except Exception as e:
-        logger.error(f"[main:scan_ports] {e}")
-        return []
 
 
 @app.get("/getimg")
