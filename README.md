@@ -75,14 +75,13 @@ GET http://(ip):(port)/getimg?img_uuid=(screenshot_uuid)
 
 ## インストール
 
-Google Chrome と nmap を入れておく。chromedriver は Selenium が Chrome の版に合わせて用意する。
+Google Chrome と nmap、[uv](https://docs.astral.sh/uv/) を入れておく。chromedriver は Selenium が Chrome の版に合わせて用意する。
 
 ```bash
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
+uv sync --frozen
 ```
 
-依存を足す・更新するときは `requirements.in` を直して、`uv pip compile --python-version 3.10 --upgrade requirements.in -o requirements.txt` で `requirements.txt` を作り直す。
+Python（`.python-version`）と依存（`uv.lock`）は uv が用意する。依存を足すときは `uv add <パッケージ>`、更新するときは `uv lock --upgrade`。
 
 環境変数に以下を登録(.env ファイルでも可。どちらかが登録されていない場合は.env ファイルを読み込む)
 

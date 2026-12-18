@@ -1,0 +1,18 @@
+[project]
+name = "portscanner"
+version = "0.1.0"
+description = "FastAPI 製ポートスキャン API（Selenium でスクショを撮る）"
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi",
+    "gunicorn",
+    "python-dotenv",
+    "requests",
+    "selenium",
+    "uvicorn",
+    "uvicorn-worker",
+    "xmltodict",
+]
+
+[tool.uv]
+package = false
